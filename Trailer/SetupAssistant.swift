@@ -29,8 +29,14 @@ final class SetupAssistant: NSWindow, NSWindowDelegate, NSControlTextEditingDele
 
     @MainActor
     override func awakeFromNib() {
-        Settings.isAppLoginItem = true
-        startAtLogin.integerValue = 1
+        // A Debug build never registers itself as a login item; ticking the box still does.
+        #if DEBUG
+            Settings.isAppLoginItem = false
+            startAtLogin.integerValue = 0
+        #else
+            Settings.isAppLoginItem = true
+            startAtLogin.integerValue = 1
+        #endif
     }
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing bufferingType: NSWindow.BackingStoreType, defer flag: Bool) {

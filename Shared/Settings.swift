@@ -360,12 +360,15 @@ enum Settings {
         }
 
         #if os(macOS)
-            if Settings.lastRunVersion != "", Settings["launchAtLogin"] == nil {
-                Task {
-                    await Logging.shared.log("Migrated to the new startup mechanism, activating it by default")
+            // A Debug build never turns on launch at login by itself.
+            #if !DEBUG
+                if Settings.lastRunVersion != "", Settings["launchAtLogin"] == nil {
+                    Task {
+                        await Logging.shared.log("Migrated to the new startup mechanism, activating it by default")
+                    }
+                    isAppLoginItem = true
                 }
-                isAppLoginItem = true
-            }
+            #endif
         #endif
 
         sharedDefaults.synchronize()

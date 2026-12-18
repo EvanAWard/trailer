@@ -6,12 +6,34 @@ extension Notification.Name {
 
 @MainActor
 enum LauncherCommon {
-    static let helperAppId = "com.eaw.Trailer.Launcher"
+    /**
+     The helper's bundle ID. The Debug and Release values must match the TrailerLauncher target's
+     `PRODUCT_BUNDLE_IDENTIFIER`, so that each build starts and stops only its own helper.
+     */
+    static let helperAppId: String = {
+        #if DEBUG
+            "com.eaw.Trailer.debug.Launcher"
+        #else
+            "com.eaw.Trailer.Launcher"
+        #endif
+    }()
+
     static var isHelperRunning: Bool {
         NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == helperAppId }
     }
 
-    static let mainAppId = "com.eaw.Trailer"
+    /**
+     The main app's bundle ID. The Debug and Release values must match the Trailer target's
+     `PRODUCT_BUNDLE_IDENTIFIER`, so that each helper launches the app of its own build.
+     */
+    static let mainAppId: String = {
+        #if DEBUG
+            "com.eaw.Trailer.debug"
+        #else
+            "com.eaw.Trailer"
+        #endif
+    }()
+
     static var isMainAppRunning: Bool {
         NSWorkspace.shared.runningApplications.contains { $0.bundleIdentifier == mainAppId }
     }
