@@ -66,12 +66,13 @@ final class TokenUpdateCommand: NSScriptCommand {
             return .noSuchServer
         }
 
-        server.authToken = token
         // The key must match the one `ApiServer.authToken` reads and writes.
         let serverKey = server.objectID.uriRepresentation().absoluteString
         guard keyVine.store(token, for: serverKey) == errSecSuccess else {
             return .keychainWriteFailed
         }
+        // Only after the checked write, so a failure changes nothing, and the setter's own write finds the item and cannot race to add it.
+        server.authToken = token
 
         Task { [label = server.label.orEmpty] in
             await Logging.shared.log("Token for \(label) was updated by a script")
