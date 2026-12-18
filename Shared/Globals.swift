@@ -44,14 +44,32 @@ extension NSAttributedString.Key {
 import KeyVine
 import TrailerJson
 
-let appGroupIdentifier = "group.com.eaw.Trailer"
-
-let dataDirectoryName = "com.eaw.Trailer"
-
 #if os(macOS)
-    /** The macOS app keeps tokens in the login keychain, so it can be signed without a provisioning profile. */
-    nonisolated(unsafe) var keyVine = TokenKeychain(service: "com.eaw.Trailer")
+    // Each name is a full literal in each branch, so a Debug binary holds none of the Release names.
+    #if DEBUG
+        /** The settings suite. A Debug build has its own, so it never changes the installed app's settings. */
+        let appGroupIdentifier = "group.com.eaw.Trailer.debug"
+
+        /** The folder in Application Support that holds the store. A Debug build never opens the live store. */
+        let dataDirectoryName = "com.eaw.Trailer.debug"
+
+        /** The macOS app keeps tokens in the login keychain. A Debug build has its own service, so its own tokens. */
+        nonisolated(unsafe) var keyVine = TokenKeychain(service: "com.eaw.Trailer.debug")
+    #else
+        /** The settings suite. */
+        let appGroupIdentifier = "group.com.eaw.Trailer"
+
+        /** The folder in Application Support that holds the store. */
+        let dataDirectoryName = "com.eaw.Trailer"
+
+        /** The macOS app keeps tokens in the login keychain, so it can be signed without a provisioning profile. */
+        nonisolated(unsafe) var keyVine = TokenKeychain(service: "com.eaw.Trailer")
+    #endif
 #else
+    let appGroupIdentifier = "group.com.eaw.Trailer"
+
+    let dataDirectoryName = "com.eaw.Trailer"
+
     nonisolated(unsafe) var keyVine = KeyVine(appIdentifier: "com.eaw.Trailer", teamId: "63VU3T7V3Q")
 #endif
 

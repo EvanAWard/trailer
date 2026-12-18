@@ -8,10 +8,18 @@
 final actor ImageCache {
     static let shared = ImageCache()
 
+    /**
+     The folder for cached images. It is also the disk path of the HTTP `URLCache`, so a macOS Debug build
+     has its own: two processes must not share one cache database, or prune each other's files.
+     */
     nonisolated let cacheDirectory: String = {
         let fileManager = FileManager.default
         let appSupportURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!
-        return appSupportURL.appendingPathComponent("build.bru.Trailer").path
+        #if os(macOS) && DEBUG
+            return appSupportURL.appendingPathComponent("build.bru.Trailer.debug").path
+        #else
+            return appSupportURL.appendingPathComponent("build.bru.Trailer").path
+        #endif
     }()
 
     private init() {
