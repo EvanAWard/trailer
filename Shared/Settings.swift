@@ -360,12 +360,15 @@ enum Settings {
         }
 
         #if os(macOS)
-            if Settings.lastRunVersion != "", Settings["launchAtLogin"] == nil {
-                Task {
-                    await Logging.shared.log("Migrated to the new startup mechanism, activating it by default")
+            // A Debug build never turns on launch at login by itself.
+            #if !DEBUG
+                if Settings.lastRunVersion != "", Settings["launchAtLogin"] == nil {
+                    Task {
+                        await Logging.shared.log("Migrated to the new startup mechanism, activating it by default")
+                    }
+                    isAppLoginItem = true
                 }
-                isAppLoginItem = true
-            }
+            #endif
         #endif
 
         sharedDefaults.synchronize()
@@ -1125,10 +1128,22 @@ enum Settings {
         }
 
         /**
+         Whether the signing expiry reminder is on when nothing is stored. Off in Debug, because both
+         builds are signed with the same certificate and the Release build already reminds about it.
+         */
+        private static let signingExpiryReminderEnabledDefault: Bool = {
+            #if DEBUG
+                false
+            #else
+                true
+            #endif
+        }()
+
+        /**
          Whether the signing expiry reminder is on. The reminder is about the certificate on this Mac, so
          none of its settings is exported.
          */
-        @UserDefault(key: "SIGNING_EXPIRY_REMINDER_ENABLED", defaultValue: true)
+        @UserDefault(key: "SIGNING_EXPIRY_REMINDER_ENABLED", defaultValue: signingExpiryReminderEnabledDefault)
         static var signingExpiryReminderEnabled: Bool
 
         /** A `NotificationSound.storedValue`. */

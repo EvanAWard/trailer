@@ -106,7 +106,8 @@ Store lives in `DataManager.dataFilesDirectory` (`Shared/DataManager.swift`): th
 `group.com.eaw.Trailer` app-group container on iOS, `~/Library/Application Support/<dataDirectoryName>`
 on macOS, where `dataDirectoryName` is in `Shared/Globals.swift`. It is deliberately **not**
 `com.housetrip.Trailer`, so this fork does not share a database with an installed release Trailer.
-That macOS path is the developer's **live** database — treat it as production data. Not every upstream
+That macOS path, in a Release build, is the developer's **live** database — treat it as production data. A
+macOS Debug build uses `com.eaw.Trailer.debug` instead (see "Debug builds"). Not every upstream
 identifier was renamed: `Trailer/Info.plist` still claims upstream's settings-file UTI
 `com.housetrip.mobile.trailer.ios.settings`, deliberately. Only `PocketTrailer/Info.plist` declares that
 UTI; the macOS plist claims it without declaring it. The open/save panels do not depend on it, because
@@ -181,7 +182,7 @@ Settings live in `UserDefaults(suiteName: appGroupIdentifier)` — `group.com.ea
   `Shared/Globals.swift` alongside `DataManager.checkMigration()` and `API.setup()`.
 - On macOS the app has no app-group entitlement (see "Signing without a provisioning profile"), so the
   suite is a plain preferences file, `~/Library/Preferences/group.com.eaw.Trailer.plist`. Read it with
-  `defaults read group.com.eaw.Trailer`. Builds that still had the entitlement kept it in
+  `defaults read group.com.eaw.Trailer` (a Debug build's: `defaults read group.com.eaw.Trailer.debug`). Builds that still had the entitlement kept it in
   `~/Library/Group Containers/group.com.eaw.Trailer/`, which the sandbox will not let you list.
 
 ### Concurrency model
@@ -199,7 +200,8 @@ keychain on first access and the field is blanked.
 
 - **macOS**: `keyVine` is a `TokenKeychain` (`Trailer/TokenKeychain.swift`): generic passwords in the
   file-based login keychain, service `com.eaw.Trailer`, no access group, so it needs no entitlement.
-  Check an entry with `security find-generic-password -s com.eaw.Trailer`. Tokens from builds that used
+  Check an entry with `security find-generic-password -s com.eaw.Trailer` (Debug builds:
+  `-s com.eaw.Trailer.debug`). Tokens from builds that used
   KeyVine are left behind in the data-protection keychain and are not read.
 - **iOS**: `keyVine` is a `KeyVine` (access group `com.eaw.Trailer`, team `63VU3T7V3Q`).
 
@@ -223,7 +225,9 @@ tell application id "com.eaw.Trailer" to update token "<token>" for server "<lab
   replaced" banner, and starts a refresh. If a sync is already running, the token is used from the next
   scheduled refresh.
 - Debug builds use the bundle ID `com.eaw.Trailer.debug`, so `tell application id "com.eaw.Trailer"` never
-  finds one. Data, settings and keychain names are hardcoded, so a Debug build still uses the live data. macOS
+  finds one; address a Debug build as `tell application id "com.eaw.Trailer.debug"`. A Debug build has its own
+  keychain service, so the command updates only the Debug build's token. Always address the app by `id`,
+  never by the name `"Trailer-E"`, which both builds share. macOS
   tracks notification and Automation permission per bundle ID, so Debug builds ask for them separately, and
   may ask once for keychain access.
 - The keychain key is the server's object-ID URI, the same key `ApiServer.authToken` uses. Change both or
@@ -248,8 +252,9 @@ What replaced the app-group features on macOS:
 - Settings: the same suite name, now in `~/Library/Preferences` (see Settings).
 - Notification sounds: `NotificationSoundLibrary` copies them to `~/Library/Sounds`, because for an app
   that is not sandboxed the data container that `UNNotificationSound` searches is the home folder. Each
-  copy is named `Trailer <name>`, so it never shadows a system sound or a user's file. A copy is replaced
-  when it differs from the system file, and copies that no setting selects are removed.
+  copy is named `Trailer <name>` (`Trailer-Debug <name>` in a Debug build), so it never shadows a system
+  sound or a user's file. A copy is replaced when it differs from the system file, and copies that no
+  setting selects are removed. Each build touches only the copies with its own prefix.
 
 `Trailer/SigningExpiryReminder.swift` reads the signing certificate's expiry at launch, and schedules a
 notification 7 days before it, once per certificate. It is not a `NotificationType`: its row in the
@@ -260,6 +265,46 @@ Moving from a build with the entitlements was a one-time manual step: export set
 build, launch the new one, and import the file, which writes the server tokens into `TokenKeychain`.
 Import rebuilds servers and repos, so read and snooze state starts over. Launch at login and the
 auto-export settings are machine-local and are not in the file.
+
+### Debug builds
+
+A macOS Debug build (`DEBUG` is defined only in the Debug configuration of both macOS targets) touches
+nothing that the installed Release app uses:
+
+| | Release | Debug |
+|---|---|---|
+| Bundle ID | `com.eaw.Trailer` | `com.eaw.Trailer.debug` |
+| Launcher bundle ID | `com.eaw.Trailer.Launcher` | `com.eaw.Trailer.debug.Launcher` |
+| Store folder (`dataDirectoryName`) | `~/Library/Application Support/com.eaw.Trailer` | `…/com.eaw.Trailer.debug` |
+| Settings suite (`appGroupIdentifier`) | `group.com.eaw.Trailer` | `group.com.eaw.Trailer.debug` |
+| Keychain service | `com.eaw.Trailer` | `com.eaw.Trailer.debug` |
+| Image and HTTP `URLCache` folder | `~/Library/Caches/build.bru.Trailer` | `…/build.bru.Trailer.debug` |
+| Notification sound copies | `Trailer <name>` | `Trailer-Debug <name>` |
+
+- The names are in `Shared/Globals.swift`, `ImageCache.swift`, `NotificationSoundLibrary.swift` and
+  `TrailerLauncher/LauncherCommon.swift`. Each `#if DEBUG` branch spells out a full literal, so a Debug
+  binary holds none of the Release names. The launcher IDs must match the targets' `PRODUCT_BUNDLE_IDENTIFIER`.
+- The Debug prefix for sounds must not start with `"Trailer "`, or the Release build removes the Debug copies.
+- A Debug build never turns on launch at login by itself: the Setup Assistant starts with the box off, and
+  the old-startup migration in `Settings.checkMigration()` is compiled out. Ticking the box still works.
+- The signing-expiry reminder is off by default in Debug, because both builds use one certificate.
+- Spotlight indexes per bundle ID, so items from both builds appear in Spotlight with the same titles.
+- The scheme's **Profile** and **Archive** actions build Release, so they use the live data.
+
+Seeding a Debug build with data:
+
+1. Get a settings file without moving Release's auto-export target. If Release auto-exports, **copy** its
+   current export file. Otherwise export from Release, which sets Release's `lastExportUrl`.
+2. Launch the Debug build and use **its** Import button (Setup Assistant or Preferences). **Never
+   double-click a `.trailerSettings` file**: both builds claim the type, so LaunchServices may hand it to
+   Release, which imports at once and resets the live settings, without asking if
+   `DONT_CONFIRM_SETTINGS_IMPORT` is set.
+3. After import, change or turn off the Debug hotkey: `HOTKEY_*` is imported, so both apps would answer it.
+   The first full sync uses the same GitHub rate limit as Release.
+
+Not carried over: read/unread and snooze state (servers and repos are rebuilt); launch at login; auto-export
+and the export location; last refresh and last run version; `SIGNING_EXPIRY_REMINDER_*`;
+`DONT_CONFIRM_SETTINGS_IMPORT`. Notification and Automation permissions are asked for again (per bundle ID).
 
 ## Platform UI
 
@@ -302,7 +347,8 @@ Preferences auto-check checkbox. `SUFeedURL` still points at upstream's appcast.
 - Platform differences are handled with `#if os(iOS)` / `#elseif os(macOS)` and the `COLOR_CLASS`,
   `FONT_CLASS`, `IMAGE_CLASS` typealiases (`Shared/Colors.swift`, `Shared/Globals.swift`), plus a global
   `app` weak reference to whichever app delegate is in play.
-- The macOS store and the settings suite hold the developer's **live** data. A settings *write* also
+- The macOS Release store and settings suite hold the developer's **live** data (Debug builds have their
+  own; see "Debug builds"). A settings *write* also
   arms an export timer that can overwrite a real file. Never point throwaway code at either one.
 - `DataManager.main` is a lazy `static var`: its initialiser runs on the first access of any kind,
   including a write. Assigning to it does not dodge the real store.
