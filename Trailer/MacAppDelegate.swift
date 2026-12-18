@@ -619,7 +619,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, N
 
     @MainActor
     func startRefresh() async {
-        if API.isRefreshing {
+        if API.isRefreshing || API.isSyncing {
             await Logging.shared.log("Won't start refresh because refresh is already ongoing")
             return
         }
