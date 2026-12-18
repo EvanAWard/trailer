@@ -1,4 +1,5 @@
 import Cocoa
+@preconcurrency import UserNotifications
 
 /**
  Handles the `update token` AppleScript command, which replaces a server's token and starts a refresh.
@@ -75,9 +76,31 @@ final class TokenUpdateCommand: NSScriptCommand {
         Task { [label = server.label.orEmpty] in
             await Logging.shared.log("Token for \(label) was updated by a script")
         }
-        Task {
-            await app.startRefresh()
-        }
+        app.tokenWasUpdated(for: server)
         return nil
+    }
+}
+
+/** The banner that tells the user a script replaced a token, so that a swap they did not make is noticed. It never shows the token. */
+enum TokenReplacedNotice {
+    /** Posts the banner for the server named `label`. A repeat for the same server replaces the earlier banner. */
+    static func post(for label: String) {
+        let content = UNMutableNotificationContent()
+        content.title = "Trailer token replaced"
+        content.body = "A script replaced the token for \(label)."
+        let request = UNNotificationRequest(identifier: "token-replaced-\(label)", content: content, trigger: nil)
+        let center = UNUserNotificationCenter.current()
+
+        Task {
+            do {
+                guard try await center.requestAuthorization(options: [.alert, .sound, .badge]) else {
+                    await Logging.shared.log("Notifications are not allowed, so the token replacement was not announced")
+                    return
+                }
+                try await center.add(request)
+            } catch {
+                await Logging.shared.log("Could not announce the token replacement: \(error.localizedDescription)")
+            }
+        }
     }
 }

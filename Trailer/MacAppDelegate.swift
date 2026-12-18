@@ -607,6 +607,16 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, N
         }
     }
 
+    /** Brings the app up to date after a script has replaced the token of `server`. */
+    @MainActor
+    func tokenWasUpdated(for server: ApiServer) {
+        preferencesWindow?.reloadSelectedServer()
+        // A new token can cover different repos.
+        lastRepoCheck = .distantPast
+        TokenReplacedNotice.post(for: server.label.orEmpty)
+        Task { await startRefresh() }
+    }
+
     @MainActor
     func startRefresh() async {
         if API.isRefreshing {
