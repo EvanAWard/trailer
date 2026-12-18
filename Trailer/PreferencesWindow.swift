@@ -37,6 +37,11 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate, NSTableViewDelegate, 
         projectsTable.reloadData()
     }
 
+    /** Refills the server form from the selected server, so a later edit of the form does not write stale values back. */
+    func reloadSelectedServer() {
+        fillServerApiFormFromSelectedServer()
+    }
+
     // Preferences window
     @IBOutlet private var versionNumber: NSTextField!
     @IBOutlet private var launchAtStartup: NSButton!

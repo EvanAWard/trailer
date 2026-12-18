@@ -9,8 +9,10 @@ enum Theme {
 
 @main
 final class MacAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSOpenSavePanelDelegate, NSControlTextEditingDelegate {
-    // Globals
+    /// Globals
     var refreshTask: Task<Void, Never>?
+    /** True from the moment `startRefresh()` hands off a sync until that sync returns, so a second call cannot start another before the first is counted by `API.isSyncing`. */
+    private var refreshPending = false
     var openingWindow = false
     var isManuallyScrolling = false
     var ignoreNextFocusLoss = false
@@ -607,9 +609,19 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, N
         }
     }
 
+    /** Brings the app up to date after a script has replaced the token of `server`. */
+    @MainActor
+    func tokenWasUpdated(for server: ApiServer) {
+        preferencesWindow?.reloadSelectedServer()
+        // A new token can cover different repos.
+        lastRepoCheck = .distantPast
+        TokenReplacedNotice.post(for: server.label.orEmpty)
+        Task { await startRefresh() }
+    }
+
     @MainActor
     func startRefresh() async {
-        if API.isRefreshing {
+        if API.isRefreshing || API.isSyncing || refreshPending {
             await Logging.shared.log("Won't start refresh because refresh is already ongoing")
             return
         }
@@ -635,8 +647,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, N
             return
         }
 
+        refreshPending = true
         Task {
             await API.performSync(settings: Settings.cache)
+            refreshPending = false
 
             if Settings.V4IdMigrationPhase == .failedPending {
                 let alert = NSAlert()

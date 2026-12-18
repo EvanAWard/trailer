@@ -54,6 +54,10 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSAppleScriptEnabled</key>
+	<true/>
+	<key>OSAScriptingDefinition</key>
+	<string>Trailer.sdef</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Trailer needs to check if other applications are running to manage its launcher helper and to open URLs in your preferred applications.</string>
 	<key>NSHumanReadableCopyright</key>

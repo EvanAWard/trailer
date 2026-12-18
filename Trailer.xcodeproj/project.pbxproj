@@ -207,6 +207,8 @@
 		16AA05000000000000000003 /* NotificationSoundLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AA04000000000000000003 /* NotificationSoundLibrary.swift */; };
 		16AA05000000000000000004 /* TokenKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AA04000000000000000004 /* TokenKeychain.swift */; };
 		16AA05000000000000000005 /* SigningExpiryReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AA04000000000000000005 /* SigningExpiryReminder.swift */; };
+		16AA05000000000000000006 /* TokenUpdateCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AA04000000000000000006 /* TokenUpdateCommand.swift */; };
+		16AA05000000000000000007 /* Trailer.sdef in Resources */ = {isa = PBXBuildFile; fileRef = 16AA04000000000000000007 /* Trailer.sdef */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -477,6 +479,8 @@
 		16AA04000000000000000003 /* NotificationSoundLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSoundLibrary.swift; sourceTree = "<group>"; };
 		16AA04000000000000000004 /* TokenKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenKeychain.swift; sourceTree = "<group>"; };
 		16AA04000000000000000005 /* SigningExpiryReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SigningExpiryReminder.swift; sourceTree = "<group>"; };
+		16AA04000000000000000006 /* TokenUpdateCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenUpdateCommand.swift; sourceTree = "<group>"; };
+		16AA04000000000000000007 /* Trailer.sdef */ = {isa = PBXFileReference; lastKnownFileType = text.sdef; path = Trailer.sdef; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -540,6 +544,8 @@
 				16AA04000000000000000003 /* NotificationSoundLibrary.swift */,
 				16AA04000000000000000004 /* TokenKeychain.swift */,
 				16AA04000000000000000005 /* SigningExpiryReminder.swift */,
+				16AA04000000000000000006 /* TokenUpdateCommand.swift */,
+				16AA04000000000000000007 /* Trailer.sdef */,
 			);
 			name = Core;
 			sourceTree = "<group>";
@@ -1151,6 +1157,7 @@
 				168BC6C417EC2DF000BC4584 /* MainMenu.xib in Resources */,
 				164E4C0C2A7EB15A00BFE065 /* requestsChangesIcon.png in Resources */,
 				16DEA937235C6F00004589B3 /* TrailerLauncher.app in Resources */,
+				16AA05000000000000000007 /* Trailer.sdef in Resources */,
 			);
 		};
 		16DEA920235C6D7C004589B3 /* Resources */ = {
@@ -1355,6 +1362,7 @@
 				16AA05000000000000000003 /* NotificationSoundLibrary.swift in Sources */,
 				16AA05000000000000000004 /* TokenKeychain.swift in Sources */,
 				16AA05000000000000000005 /* SigningExpiryReminder.swift in Sources */,
+				16AA05000000000000000006 /* TokenUpdateCommand.swift in Sources */,
 			);
 		};
 		16DEA91E235C6D7C004589B3 /* Sources */ = {
@@ -1691,7 +1699,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MERGED_BINARY_TYPE = automatic;
-				PRODUCT_BUNDLE_IDENTIFIER = com.eaw.Trailer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.eaw.Trailer.debug;
 				PRODUCT_MODULE_NAME = Trailer;
 				PRODUCT_NAME = "Trailer-E";
 				PROVISIONING_PROFILE_SPECIFIER = "";

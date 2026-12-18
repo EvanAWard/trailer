@@ -206,6 +206,32 @@ keychain on first access and the field is blanked.
 Both expose the same `KeyVineDataConvertible` subscript, so `ApiServer` does not care which one it gets.
 `keyVine` is a `nonisolated(unsafe) var`, so it is replaceable.
 
+**Scripted token updates (macOS).** `Trailer/Trailer.sdef` declares one AppleScript command, handled by
+`TokenUpdateCommand`:
+
+```applescript
+tell application id "com.eaw.Trailer" to update token "<token>" for server "<label>"
+```
+
+- It is write-only: no command returns or reads a token. Send the script on stdin (`osascript -`), so the
+  token never appears in `ps`.
+- The server is matched by its `label`, exactly and case-sensitively, after trimming. The token is trimmed.
+- Errors: 1001 database unavailable, 1002 empty token, 1003 no saved server with that name, 1004 more than
+  one, 1005 keychain write failed, 1006 a settings import is running.
+- On success it writes the keychain at once and checks the result, then `MacAppDelegate.tokenWasUpdated(for:)`
+  refills the Preferences form, resets `lastRepoCheck` so repos are re-checked, posts a "Trailer token
+  replaced" banner, and starts a refresh. If a sync is already running, the token is used from the next
+  scheduled refresh.
+- Debug builds use the bundle ID `com.eaw.Trailer.debug`, so `tell application id "com.eaw.Trailer"` never
+  finds one. Data, settings and keychain names are hardcoded, so a Debug build still uses the live data. macOS
+  tracks notification and Automation permission per bundle ID, so Debug builds ask for them separately, and
+  may ask once for keychain access.
+- The keychain key is the server's object-ID URI, the same key `ApiServer.authToken` uses. Change both or
+  neither.
+- Known risk: if a Preferences edit's own detached keychain write of the old token is still pending when the
+  script's write lands, the old one can win. Syncs read the keychain, so they keep using the old token until
+  it is pushed again. This is rare, because the form is refilled at once. It is documented, not fixed.
+
 ### Signing without a provisioning profile
 
 The macOS app is signed with a free Personal Team. Xcode embeds a provisioning profile only when an

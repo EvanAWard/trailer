@@ -164,6 +164,11 @@ enum API {
     /** Syncs that have started, including those that have not set `isRefreshing` yet. */
     private static var syncsInProgress = 0
 
+    /** True from the moment a sync starts, before `isRefreshing` is set. */
+    static var isSyncing: Bool {
+        syncsInProgress > 0
+    }
+
     /**
      Claims the data for a settings import.
      - Returns: `false`, claiming nothing, while a sync, a refresh or another import is running.
