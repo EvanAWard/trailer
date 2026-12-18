@@ -10,9 +10,10 @@ import UserNotifications
  `/System/Library/Sounds`, which is none of those, so the selected file is copied into the user's
  `~/Library/Sounds` before a notification asks for it.
 
- Each copy is named with a `Trailer ` prefix, so it cannot shadow a system sound or be confused with a
- file that the user put in that folder. A copy is replaced when the system file changes, and copies that
- no setting uses are removed, because other apps list that folder in their sound pickers too.
+ Each copy is named with a `Trailer ` prefix (`Trailer-Debug ` in Debug builds), so it cannot shadow a
+ system sound or be confused with a file that the user put in that folder. A copy is replaced when the
+ system file changes, and copies that no setting uses are removed, because other apps list that folder in
+ their sound pickers too. Each build replaces or removes only the copies with its own prefix.
  */
 enum NotificationSoundLibrary {
     /** The folder that holds the sounds which macOS supplies. */
@@ -24,8 +25,18 @@ enum NotificationSoundLibrary {
         .first?
         .appendingPathComponent("Sounds", isDirectory: true)
 
-    /** Starts the name of every copy, so that only Trailer's own files are ever replaced or removed. */
-    private static let copyPrefix = "Trailer "
+    /**
+     Starts the name of every copy, so that only this build's own files are ever replaced or removed.
+
+     The Debug prefix must not start with the Release prefix, or a Release build would remove the Debug copies.
+     */
+    private static let copyPrefix: String = {
+        #if DEBUG
+            "Trailer-Debug "
+        #else
+            "Trailer "
+        #endif
+    }()
 
     /** The file attributes that tell whether a copy still matches its system file. */
     private static let comparedKeys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey]
