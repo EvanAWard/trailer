@@ -1128,10 +1128,22 @@ enum Settings {
         }
 
         /**
+         Whether the signing expiry reminder is on when nothing is stored. Off in Debug, because both
+         builds are signed with the same certificate and the Release build already reminds about it.
+         */
+        private static let signingExpiryReminderEnabledDefault: Bool = {
+            #if DEBUG
+                false
+            #else
+                true
+            #endif
+        }()
+
+        /**
          Whether the signing expiry reminder is on. The reminder is about the certificate on this Mac, so
          none of its settings is exported.
          */
-        @UserDefault(key: "SIGNING_EXPIRY_REMINDER_ENABLED", defaultValue: true)
+        @UserDefault(key: "SIGNING_EXPIRY_REMINDER_ENABLED", defaultValue: signingExpiryReminderEnabledDefault)
         static var signingExpiryReminderEnabled: Bool
 
         /** A `NotificationSound.storedValue`. */
