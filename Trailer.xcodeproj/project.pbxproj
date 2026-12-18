@@ -1699,7 +1699,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MERGED_BINARY_TYPE = automatic;
-				PRODUCT_BUNDLE_IDENTIFIER = com.eaw.Trailer;
+				PRODUCT_BUNDLE_IDENTIFIER = com.eaw.Trailer.debug;
 				PRODUCT_MODULE_NAME = Trailer;
 				PRODUCT_NAME = "Trailer-E";
 				PROVISIONING_PROFILE_SPECIFIER = "";

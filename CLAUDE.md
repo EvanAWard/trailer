@@ -222,6 +222,10 @@ tell application id "com.eaw.Trailer" to update token "<token>" for server "<lab
   refills the Preferences form, resets `lastRepoCheck` so repos are re-checked, posts a "Trailer token
   replaced" banner, and starts a refresh. If a sync is already running, the token is used from the next
   scheduled refresh.
+- Debug builds use the bundle ID `com.eaw.Trailer.debug`, so `tell application id "com.eaw.Trailer"` never
+  finds one. Data, settings and keychain names are hardcoded, so a Debug build still uses the live data. macOS
+  tracks notification and Automation permission per bundle ID, so Debug builds ask for them separately, and
+  may ask once for keychain access.
 - The keychain key is the server's object-ID URI, the same key `ApiServer.authToken` uses. Change both or
   neither.
 - Known risk: if a Preferences edit's own detached keychain write of the old token is still pending when the
