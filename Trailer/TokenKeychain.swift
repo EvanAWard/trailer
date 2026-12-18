@@ -22,6 +22,15 @@ struct TokenKeychain: Sendable {
         nonmutating set { write(data: newValue?.keyVineData, to: key) }
     }
 
+    /** Writes `value` for `key` at once, and returns the status so the caller can report a failure. Failures are also logged. */
+    func store(_ value: String, for key: String) -> OSStatus {
+        let status = upsert(Data(value.utf8), for: key)
+        if status != errSecSuccess {
+            logFailure("write", status: status)
+        }
+        return status
+    }
+
     private func baseQuery(for key: String) -> [CFString: Any] {
         [kSecClass: kSecClassGenericPassword,
          kSecAttrService: service,

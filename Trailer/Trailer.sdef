@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Trailer-E Terminology">
+	<suite name="Trailer Suite" code="Trlr" description="Commands for scripting Trailer-E.">
+		<command name="update token" code="TrlrUpTk" description="Replaces a server's token and starts a refresh. Tokens can be written but never read.">
+			<cocoa class="TokenUpdateCommand"/>
+			<direct-parameter type="text" description="The new personal access token."/>
+			<parameter name="for server" code="TrSv" type="text" description="The server's name, as shown in Preferences → Servers.">
+				<cocoa key="server"/>
+			</parameter>
+		</command>
+	</suite>
+</dictionary>
